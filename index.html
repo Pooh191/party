@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เว็บไซต์จำลองการจัดตั้งรัฐบาล (เลือกตั้ง 66)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a237e;
+            --secondary-color: #303f9f;
+            --success-color: #2e7d32;
+            --danger-color: #c62828;
+            --warning-color: #ff8f00;
+            --info-color: #0277bd;
+            --light-color: #f5f5f5;
+            --dark-color: #212121;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffd700, #ff8f00, #ffd700);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--success-color) 0%, #4caf50 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--info-color) 0%, #039be5 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #f44336 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .side {
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            min-height: 350px;
+            transition: var(--transition);
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .government-side {
+            border-top: 6px solid var(--success-color);
+        }
+        
+        .opposition-side {
+            border-top: 6px solid var(--danger-color);
+        }
+        
+        .side-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .side-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .side-title i {
+            font-size: 1.5rem;
+        }
+        
+        .side-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 8px 20px;
+            border-radius: 50px;
+            background-color: var(--light-color);
+        }
+        
+        .government-side .side-count {
+            color: var(--success-color);
+            border: 2px solid var(--success-color);
+        }
+        
+        .opposition-side .side-count {
+            color: var(--danger-color);
+            border: 2px solid var(--danger-color);
+        }
+        
+        .victory-flag {
+            display: none;
+            text-align: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--warning-color) 0%, #ffb300 100%);
+            color: white;
+            border-radius: var(--radius);
+            font-weight: 700;
+            font-size: 1.2rem;
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 4px 10px rgba(255, 143, 0, 0.3);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        
+        .drop-zone {
+            min-height: 200px;
+            border: 3px dashed #ccc;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+            transition: var(--transition);
+            padding: 20px;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .drop-zone.active {
+            border-color: var(--secondary-color);
+            background-color: rgba(48, 63, 159, 0.05);
+        }
+        
+        .empty-message {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .empty-message i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+        
+        .party-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .party-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 15px;
+            transition: var(--transition);
+            cursor: grab;
+            position: relative;
+            overflow: hidden;
+            border-left: 5px solid #ccc;
+        }
+        
+        .party-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: inherit;
+        }
+        
+        .party-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .party-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .party-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .party-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .party-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .party-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .party-seats {
+            font-size: 1rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .party-candidates {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #ddd;
+        }
+        
+        .candidate-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .candidate-list {
+            list-style-type: none;
+            padding-left: 8px;
+        }
+        
+        .candidate-item {
+            padding: 6px 0;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .candidate-item::before {
+            content: "•";
+            color: var(--secondary-color);
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .party-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #666;
+            transition: var(--transition);
+        }
+        
+        .close-modal:hover {
+            color: var(--danger-color);
+            transform: rotate(90deg);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(48, 63, 159, 0.2);
+        }
+        
+        .candidate-inputs {
+            margin-top: 10px;
+        }
+        
+        .candidate-input {
+            margin-bottom: 12px;
+        }
+        
+        .party-card.dragging {
+            opacity: 0.6;
+            transform: scale(0.95);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .party-card.in-government {
+            border-left-color: var(--success-color);
+        }
+        
+        .party-card.in-opposition {
+            border-left-color: var(--danger-color);
+        }
+        
+        .total-seats {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .total-seats h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .total-seats .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+        
+        .instructions {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: var(--shadow);
+        }
+        
+        .instructions h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        .government-progress {
+            background: linear-gradient(90deg, var(--success-color), #4caf50);
+        }
+        
+        .opposition-progress {
+            background: linear-gradient(90deg, var(--danger-color), #f44336);
+        }
+        
+        .seats-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .party-list {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+        }
+        
+        .floating-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--warning-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .compact-party {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 8px;
+            cursor: grab;
+            transition: var(--transition);
+            border-left: 4px solid #ccc;
+        }
+        
+        .compact-party:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .compact-party.in-government {
+            border-left-color: var(--success-color);
+        }
+        
+        .compact-party.in-opposition {
+            border-left-color: var(--danger-color);
+        }
+        
+        .compact-logo {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .compact-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .compact-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .compact-name {
+            font-size: 1rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .compact-seats {
+            font-size: 0.85rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .toggle-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid var(--secondary-color);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .toggle-btn.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>เว็บไซต์จำลองการจัดตั้งรัฐบาล</h1>
+            <p class="subtitle">ลากพรรคการเมืองไปยังฝั่งรัฐบาลหรือฝ่ายค้านเพื่อจัดตั้งรัฐบาลตามผลการเลือกตั้ง 66</p>
+        </header>
+        
+        <div class="controls">
+            <button id="addPartyBtn" class="btn btn-primary">
+                <i class="fas fa-plus"></i> เพิ่มพรรคการเมือง
+            </button>
+            <button id="resetDataBtn" class="btn btn-danger">
+                <i class="fas fa-redo"></i> รีเซ็ตข้อมูล
+            </button>
+            <button id="loadDefaultBtn" class="btn btn-secondary">
+                <i class="fas fa-download"></i> โหลดข้อมูลเริ่มต้น
+            </button>
+        </div>
+        
+        <div class="view-toggle">
+            <button id="compactViewBtn" class="toggle-btn active">
+                <i class="fas fa-th-large"></i> มุมมองกะทัดรัด
+            </button>
+            <button id="detailedViewBtn" class="toggle-btn">
+                <i class="fas fa-id-card"></i> มุมมองละเอียด
+            </button>
+        </div>
+        
+        <div class="total-seats">
+            <h3>จำนวนที่นั่งในสภาผู้แทนราษฎร</h3>
+            <div class="number">500 ที่นั่ง</div>
+            <div class="progress-bar">
+                <div class="progress-fill government-progress" id="governmentProgress" style="width: 0%"></div>
+            </div>
+            <div class="seats-info">
+                <span>ฝั่งรัฐบาล: <strong id="governmentSeatsText">0</strong> ที่นั่ง</span>
+                <span>ฝ่ายค้าน: <strong id="oppositionSeatsText">0</strong> ที่นั่ง</span>
+                <span>ที่เหลือ: <strong id="remainingSeatsText">500</strong> ที่นั่ง</span>
+            </div>
+        </div>
+        
+        <div class="dashboard">
+            <div class="side government-side" id="governmentSide">
+                <div class="side-header">
+                    <div class="side-title">
+                        <i class="fas fa-landmark"></i> ฝั่งรัฐบาล
+                    </div>
+                    <div class="side-count" id="governmentCount">0 ที่นั่ง</div>
+                </div>
+                <div class="victory-flag" id="governmentVictory">
+                    <i class="fas fa-flag"></i> ฝั่งรัฐบาลได้ครบ 250 ที่นั่งแล้ว!
+                </div>
+                <div class="drop-zone" id="governmentDropZone">
+                    <div class="empty-message">
+                        <i class="fas fa-arrow-down"></i>
+                        <div>ลากพรรคการเมืองมาวางที่นี่เพื่อเพิ่มในฝั่งรัฐบาล</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="side opposition-side" id="oppositionSide">
+                <div class="side-header">
+                    <div class="side-title">
+                        <i class="fas fa-gavel"></i> ฝ่ายค้าน
+                    </div>
+                    <div class="side-count" id="oppositionCount">0 ที่นั่ง</div>
+                </div>
+                <div class="victory-flag" id="oppositionVictory">
+                    <i class="fas fa-flag"></i> ฝ่ายค้านได้ครบ 250 ที่นั่งแล้ว!
+                </div>
+                <div class="drop-zone" id="oppositionDropZone">
+                    <div class="empty-message">
+                        <i class="fas fa-arrow-down"></i>
+                        <div>ลากพรรคการเมืองมาวางที่นี่เพื่อเพิ่มในฝ่ายค้าน</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 style="margin: 30px 0 20px; color: var(--primary-color); display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-users"></i> พรรคการเมืองทั้งหมด
+        </h2>
+        <div class="party-list" id="partyList">
+            <!-- พรรคการเมืองจะถูกเพิ่มที่นี่โดย JavaScript -->
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> วิธีใช้งาน</h3>
+            <ul>
+                <li><strong>เพิ่มพรรคการเมือง:</strong> กดปุ่ม "เพิ่มพรรคการเมือง" เพื่อเพิ่มพรรคใหม่ พร้อมกำหนดชื่อ จำนวนที่นั่ง สี และแคนดิเดตนายก</li>
+                <li><strong>จัดตั้งรัฐบาล:</strong> ลากการ์ดพรรคไปวางในพื้นที่ "ฝั่งรัฐบาล" หรือ "ฝ่ายค้าน"</li>
+                <li><strong>มุมมองการแสดงผล:</strong> เปลี่ยนระหว่างมุมมองกะทัดรัดและมุมมองละเอียดตามต้องการ</li>
+                <li><strong>แก้ไขพรรค:</strong> กดปุ่ม "แก้ไข" บนการ์ดพรรคเพื่อเปลี่ยนแปลงข้อมูล</li>
+                <li><strong>ลบพรรค:</strong> กดปุ่ม "ลบ" บนการ์ดพรรคเพื่อลบออกจากระบบ</li>
+                <li><strong>รีเซ็ตข้อมูล:</strong> กดปุ่ม "รีเซ็ตข้อมูล" เพื่อล้างข้อมูลทั้งหมด</li>
+                <li><strong>โหลดข้อมูลเริ่มต้น:</strong> กดปุ่ม "โหลดข้อมูลเริ่มต้น" เพื่อโหลดข้อมูลพรรคจากการเลือกตั้ง 66</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Modal สำหรับเพิ่ม/แก้ไขพรรค -->
+    <div class="modal" id="partyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">เพิ่มพรรคการเมือง</div>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <form id="partyForm">
+                <input type="hidden" id="editIndex">
+                
+                <div class="form-group">
+                    <label for="partyName">ชื่อพรรค</label>
+                    <input type="text" id="partyName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="partySeats">จำนวนที่นั่ง</label>
+                    <input type="number" id="partySeats" min="0" max="500" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="partyColor">สีประจำพรรค</label>
+                    <input type="color" id="partyColor" value="#3498db">
+                </div>
+                
+                <div class="form-group">
+                    <label for="partyLogo">โลโก้พรรค (URL)</label>
+                    <input type="text" id="partyLogo" placeholder="หรือเว้นว่างไว้เพื่อใช้ตัวอักษรแทน">
+                </div>
+                
+                <div class="form-group">
+                    <label>แคนดิเดตนายกรัฐมนตรี (สูงสุด 3 คน)</label>
+                    <div class="candidate-inputs">
+                        <div class="candidate-input">
+                            <input type="text" id="candidate1" placeholder="แคนดิเดตคนที่ 1">
+                        </div>
+                        <div class="candidate-input">
+                            <input type="text" id="candidate2" placeholder="แคนดิเดตคนที่ 2">
+                        </div>
+                        <div class="candidate-input">
+                            <input type="text" id="candidate3" placeholder="แคนดิเดตคนที่ 3">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> บันทึก
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลเริ่มต้น - พรรคการเมืองจากการเลือกตั้ง 66
+        const defaultParties = [
+            {
+                name: "ก้าวไกล",
+                seats: 151,
+                color: "#ff6600",
+                logo: "",
+                candidates: ["พิธา ลิ้มเจริญรัตน์", "รังสิมันต์ โรม", "กุลธิดา สินธวานนท์"]
+            },
+            {
+                name: "เพื่อไทย",
+                seats: 141,
+                color: "#ff0000",
+                logo: "",
+                candidates: ["เศรษฐา ทวีสิน", "อนุทิน ชาญวีรกูล", "สุดารัตน์ เกยุราพันธุ์"]
+            },
+            {
+                name: "ภูมิใจไทย",
+                seats: 71,
+                color: "#0000ff",
+                logo: "",
+                candidates: ["อนุทิน ชาญวีรกูล", "ศักดิ์สยาม ชิดชอบ", "สรายุทธ์ อารีย์"]
+            },
+            {
+                name: "ประชาธิปัตย์",
+                seats: 25,
+                color: "#0066cc",
+                logo: "",
+                candidates: ["จุรินทร์ ลักษณวิศิษฎ์", "ชวน หลีกภัย", "นิพิฏฐ์ อินทรสมบัติ"]
+            },
+            {
+                name: "รวมไทยสร้างชาติ",
+                seats: 36,
+                color: "#014a25",
+                logo: "",
+                candidates: ["ประวิตร วงษ์สุวรรณ", "อนุสรณ์ เอี่ยมสะอาด", "ณัฐวุฒิ ใสยเกื้อ"]
+            },
+            {
+                name: "เสรีรวมไทย",
+                seats: 0,
+                color: "#0099ff",
+                logo: "",
+                candidates: ["สกลธี ภัททิยกุล", "ธีระเกียรติ เจริญเศรษฐศิลป์", "ประเสริฐ จันทรรวงทอง"]
+            },
+            {
+                name: "ชาติพัฒนากล้า",
+                seats: 2,
+                color: "#8b4513",
+                logo: "",
+                candidates: ["คงศักดิ์ วันทนา", "สุรวุฒิ เชิดชัย", "กนกวรรณ วิลาวัลย์"]
+            },
+            {
+                name: "ชาติไทยพัฒนา",
+                seats: 2,
+                color: "#ff8c00",
+                logo: "",
+                candidates: ["วรา utha", "kanchana", "somsak"]
+            },
+            {
+                name: "พลังสังคมใหม่",
+                seats: 1,
+                color: "#800080",
+                logo: "",
+                candidates: ["มนตรี วงษ์สิริดุล", "มนตรี วงษ์สิริดุล", "มนตรี วงษ์สิริดุล"]
+            },
+            {
+                name: "ครูไทยเพื่อประชาชน",
+                seats: 1,
+                color: "#ff1493",
+                logo: "",
+                candidates: ["อดุลย์ หรุ่นขำ", "อดุลย์ หรุ่นขำ", "อดุลย์ หรุ่นขำ"]
+            }
+        ];
+
+        // ข้อมูลเริ่มต้น
+        let parties = JSON.parse(localStorage.getItem('parties')) || [];
+        let governmentParties = JSON.parse(localStorage.getItem('governmentParties')) || [];
+        let oppositionParties = JSON.parse(localStorage.getItem('oppositionParties')) || [];
+        let editIndex = -1;
+        let isCompactView = true;
+
+        // DOM Elements
+        const partyList = document.getElementById('partyList');
+        const governmentDropZone = document.getElementById('governmentDropZone');
+        const oppositionDropZone = document.getElementById('oppositionDropZone');
+        const governmentCount = document.getElementById('governmentCount');
+        const oppositionCount = document.getElementById('oppositionCount');
+        const governmentVictory = document.getElementById('governmentVictory');
+        const oppositionVictory = document.getElementById('oppositionVictory');
+        const governmentProgress = document.getElementById('governmentProgress');
+        const governmentSeatsText = document.getElementById('governmentSeatsText');
+        const oppositionSeatsText = document.getElementById('oppositionSeatsText');
+        const remainingSeatsText = document.getElementById('remainingSeatsText');
+        const addPartyBtn = document.getElementById('addPartyBtn');
+        const resetDataBtn = document.getElementById('resetDataBtn');
+        const loadDefaultBtn = document.getElementById('loadDefaultBtn');
+        const compactViewBtn = document.getElementById('compactViewBtn');
+        const detailedViewBtn = document.getElementById('detailedViewBtn');
+        const partyModal = document.getElementById('partyModal');
+        const closeModal = document.getElementById('closeModal');
+        const partyForm = document.getElementById('partyForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const editIndexInput = document.getElementById('editIndex');
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', init);
+        addPartyBtn.addEventListener('click', () => openModal());
+        resetDataBtn.addEventListener('click', resetData);
+        loadDefaultBtn.addEventListener('click', loadDefaultParties);
+        compactViewBtn.addEventListener('click', () => toggleView(true));
+        detailedViewBtn.addEventListener('click', () => toggleView(false));
+        closeModal.addEventListener('click', () => closeModalFunc());
+        partyForm.addEventListener('submit', handleFormSubmit);
+
+        // ฟังก์ชันเริ่มต้น
+        function init() {
+            renderParties();
+            updateSideCounts();
+            setupDragAndDrop();
+            
+            // ถ้าไม่มีข้อมูล ให้โหลดข้อมูลเริ่มต้น
+            if (parties.length === 0) {
+                loadDefaultParties();
+            }
+        }
+
+        // เรนเดอร์พรรคการเมืองทั้งหมด
+        function renderParties() {
+            partyList.innerHTML = '';
+            
+            if (parties.length === 0) {
+                partyList.innerHTML = '<div class="empty-message" style="grid-column: 1/-1; padding: 40px;"><i class="fas fa-inbox" style="font-size: 3rem;"></i><div>ยังไม่มีพรรคการเมือง กรุณาเพิ่มพรรคการเมืองหรือโหลดข้อมูลเริ่มต้น</div></div>';
+                return;
+            }
+            
+            parties.forEach((party, index) => {
+                if (isCompactView) {
+                    renderCompactParty(party, index);
+                } else {
+                    renderDetailedParty(party, index);
+                }
+            });
+            
+            // อัพเดตพื้นที่วาง
+            updateDropZones();
+        }
+
+        // เรนเดอร์พรรคในมุมมองกะทัดรัด
+        function renderCompactParty(party, index) {
+            const partyCard = document.createElement('div');
+            partyCard.className = 'compact-party';
+            partyCard.setAttribute('draggable', 'true');
+            partyCard.setAttribute('data-index', index);
+            
+            // ตรวจสอบว่าพรรคอยู่ในฝั่งไหน
+            const inGovernment = governmentParties.includes(index);
+            const inOpposition = oppositionParties.includes(index);
+            
+            if (inGovernment) {
+                partyCard.classList.add('in-government');
+            } else if (inOpposition) {
+                partyCard.classList.add('in-opposition');
+            }
+            
+            // สร้างโลโก้
+            let logoContent = '';
+            if (party.logo) {
+                logoContent = `<img src="${party.logo}" alt="${party.name}">`;
+            } else {
+                const initials = party.name.split(' ').map(word => word[0]).join('').toUpperCase();
+                logoContent = initials;
+            }
+            
+            partyCard.innerHTML = `
+                <div class="compact-logo" style="background-color: ${party.color}">
+                    ${logoContent}
+                </div>
+                <div class="compact-info">
+                    <div class="compact-name">${party.name}</div>
+                    <div class="compact-seats">
+                        <i class="fas fa-chair"></i> ${party.seats} ที่นั่ง
+                    </div>
+                </div>
+            `;
+            
+            partyList.appendChild(partyCard);
+        }
+
+        // เรนเดอร์พรรคในมุมมองละเอียด
+        function renderDetailedParty(party, index) {
+            const partyCard = document.createElement('div');
+            partyCard.className = 'party-card';
+            partyCard.setAttribute('draggable', 'true');
+            partyCard.setAttribute('data-index', index);
+            
+            // ตรวจสอบว่าพรรคอยู่ในฝั่งไหน
+            const inGovernment = governmentParties.includes(index);
+            const inOpposition = oppositionParties.includes(index);
+            
+            if (inGovernment) {
+                partyCard.classList.add('in-government');
+            } else if (inOpposition) {
+                partyCard.classList.add('in-opposition');
+            }
+            
+            // สร้างโลโก้
+            let logoContent = '';
+            if (party.logo) {
+                logoContent = `<img src="${party.logo}" alt="${party.name}">`;
+            } else {
+                const initials = party.name.split(' ').map(word => word[0]).join('').toUpperCase();
+                logoContent = initials;
+            }
+            
+            // สร้างรายการแคนดิเดต
+            const candidatesList = party.candidates
+                .filter(candidate => candidate.trim() !== '')
+                .map(candidate => `<li class="candidate-item">${candidate}</li>`)
+                .join('');
+            
+            partyCard.innerHTML = `
+                <div class="party-header">
+                    <div class="party-logo" style="background-color: ${party.color}">
+                        ${logoContent}
+                    </div>
+                    <div class="party-info">
+                        <div class="party-name">${party.name}</div>
+                        <div class="party-seats">
+                            <i class="fas fa-chair"></i> ${party.seats} ที่นั่ง
+                        </div>
+                    </div>
+                </div>
+                ${candidatesList ? `
+                <div class="party-candidates">
+                    <div class="candidate-title">
+                        <i class="fas fa-user-tie"></i> แคนดิเดตนายกรัฐมนตรี
+                    </div>
+                    <ul class="candidate-list">
+                        ${candidatesList}
+                    </ul>
+                </div>
+                ` : ''}
+                <div class="party-actions">
+                    <button type="button" class="btn btn-primary btn-sm edit-party" data-index="${index}">
+                        <i class="fas fa-edit"></i> แก้ไข
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm delete-party" data-index="${index}">
+                        <i class="fas fa-trash"></i> ลบ
+                    </button>
+                </div>
+                ${inGovernment || inOpposition ? `
+                <div class="floating-badge">
+                    ${inGovernment ? 'รัฐบาล' : 'ฝ่ายค้าน'}
+                </div>
+                ` : ''}
+            `;
+            
+            partyList.appendChild(partyCard);
+            
+            // เพิ่ม event listeners สำหรับปุ่มแก้ไขและลบ
+            document.querySelectorAll('.edit-party').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('.edit-party').getAttribute('data-index'));
+                    openModal(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-party').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('.delete-party').getAttribute('data-index'));
+                    deleteParty(index);
+                });
+            });
+        }
+
+        // ตั้งค่า Drag and Drop
+        function setupDragAndDrop() {
+            // ตั้งค่าให้กับพรรคการเมือง
+            document.addEventListener('dragstart', (e) => {
+                if (e.target.classList.contains('party-card') || e.target.classList.contains('compact-party')) {
+                    e.target.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', e.target.getAttribute('data-index'));
+                }
+            });
+            
+            document.addEventListener('dragend', (e) => {
+                if (e.target.classList.contains('party-card') || e.target.classList.contains('compact-party')) {
+                    e.target.classList.remove('dragging');
+                }
+            });
+            
+            // ตั้งค่าให้กับพื้นที่วาง
+            setupDropZone(governmentDropZone, 'government');
+            setupDropZone(oppositionDropZone, 'opposition');
+        }
+        
+        function setupDropZone(dropZone, side) {
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('active');
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('active');
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('active');
+                
+                const partyIndex = parseInt(e.dataTransfer.getData('text/plain'));
+                
+                if (side === 'government') {
+                    addToGovernment(partyIndex);
+                } else {
+                    addToOpposition(partyIndex);
+                }
+            });
+        }
+        
+        // เพิ่มพรรคไปยังฝั่งรัฐบาล
+        function addToGovernment(partyIndex) {
+            // ลบออกจากฝ่ายค้านถ้ามี
+            const oppositionIndex = oppositionParties.indexOf(partyIndex);
+            if (oppositionIndex !== -1) {
+                oppositionParties.splice(oppositionIndex, 1);
+            }
+            
+            // เพิ่มไปยังฝั่งรัฐบาลถ้ายังไม่มี
+            if (!governmentParties.includes(partyIndex)) {
+                governmentParties.push(partyIndex);
+            }
+            
+            saveToLocalStorage();
+            renderParties();
+            updateSideCounts();
+        }
+        
+        // เพิ่มพรรคไปยังฝ่ายค้าน
+        function addToOpposition(partyIndex) {
+            // ลบออกจากฝั่งรัฐบาลถ้ามี
+            const governmentIndex = governmentParties.indexOf(partyIndex);
+            if (governmentIndex !== -1) {
+                governmentParties.splice(governmentIndex, 1);
+            }
+            
+            // เพิ่มไปยังฝ่ายค้านถ้ายังไม่มี
+            if (!oppositionParties.includes(partyIndex)) {
+                oppositionParties.push(partyIndex);
+            }
+            
+            saveToLocalStorage();
+            renderParties();
+            updateSideCounts();
+        }
+        
+        // อัพเดตจำนวนที่นั่ง
+        function updateSideCounts() {
+            const governmentSeats = governmentParties.reduce((total, index) => total + parties[index].seats, 0);
+            const oppositionSeats = oppositionParties.reduce((total, index) => total + parties[index].seats, 0);
+            const remainingSeats = 500 - governmentSeats - oppositionSeats;
+            
+            governmentCount.textContent = `${governmentSeats} ที่นั่ง`;
+            oppositionCount.textContent = `${oppositionSeats} ที่นั่ง`;
+            
+            // อัพเดต progress bars
+            governmentProgress.style.width = `${(governmentSeats / 500) * 100}%`;
+            
+            // อัพเดตข้อความที่นั่ง
+            governmentSeatsText.textContent = governmentSeats;
+            oppositionSeatsText.textContent = oppositionSeats;
+            remainingSeatsText.textContent = remainingSeats;
+            
+            // ตรวจสอบเงื่อนไขชัยชนะ
+            governmentVictory.style.display = governmentSeats >= 250 ? 'block' : 'none';
+            oppositionVictory.style.display = oppositionSeats >= 250 ? 'block' : 'none';
+        }
+        
+        // อัพเดตพื้นที่วาง
+        function updateDropZones() {
+            // ล้างพื้นที่วาง
+            governmentDropZone.innerHTML = '';
+            oppositionDropZone.innerHTML = '';
+            
+            // เพิ่มพรรคที่อยู่ในฝั่งรัฐบาล
+            if (governmentParties.length === 0) {
+                governmentDropZone.innerHTML = `
+                    <div class="empty-message">
+                        <i class="fas fa-arrow-down"></i>
+                        <div>ลากพรรคการเมืองมาวางที่นี่เพื่อเพิ่มในฝั่งรัฐบาล</div>
+                    </div>
+                `;
+            } else {
+                governmentParties.forEach(index => {
+                    const party = parties[index];
+                    const partyCard = createPartyCardForDropZone(party, index, 'government');
+                    governmentDropZone.appendChild(partyCard);
+                });
+            }
+            
+            // เพิ่มพรรคที่อยู่ในฝ่ายค้าน
+            if (oppositionParties.length === 0) {
+                oppositionDropZone.innerHTML = `
+                    <div class="empty-message">
+                        <i class="fas fa-arrow-down"></i>
+                        <div>ลากพรรคการเมืองมาวางที่นี่เพื่อเพิ่มในฝ่ายค้าน</div>
+                    </div>
+                `;
+            } else {
+                oppositionParties.forEach(index => {
+                    const party = parties[index];
+                    const partyCard = createPartyCardForDropZone(party, index, 'opposition');
+                    oppositionDropZone.appendChild(partyCard);
+                });
+            }
+        }
+        
+        // สร้างการ์ดพรรคสำหรับพื้นที่วาง
+        function createPartyCardForDropZone(party, index, side) {
+            const partyCard = document.createElement('div');
+            partyCard.className = 'compact-party';
+            partyCard.setAttribute('draggable', 'true');
+            partyCard.setAttribute('data-index', index);
+            
+            if (side === 'government') {
+                partyCard.classList.add('in-government');
+            } else {
+                partyCard.classList.add('in-opposition');
+            }
+            
+            // สร้างโลโก้
+            let logoContent = '';
+            if (party.logo) {
+                logoContent = `<img src="${party.logo}" alt="${party.name}">`;
+            } else {
+                const initials = party.name.split(' ').map(word => word[0]).join('').toUpperCase();
+                logoContent = initials;
+            }
+            
+            partyCard.innerHTML = `
+                <div class="compact-logo" style="background-color: ${party.color}">
+                    ${logoContent}
+                </div>
+                <div class="compact-info">
+                    <div class="compact-name">${party.name}</div>
+                    <div class="compact-seats">
+                        <i class="fas fa-chair"></i> ${party.seats} ที่นั่ง
+                    </div>
+                </div>
+            `;
+            
+            return partyCard;
+        }
+        
+        // เปิด Modal สำหรับเพิ่ม/แก้ไขพรรค
+        function openModal(index = -1) {
+            editIndex = index;
+            modalTitle.textContent = index === -1 ? 'เพิ่มพรรคการเมือง' : 'แก้ไขพรรคการเมือง';
+            editIndexInput.value = index;
+            
+            if (index === -1) {
+                // รีเซ็ตฟอร์มสำหรับเพิ่มใหม่
+                partyForm.reset();
+                document.getElementById('partyColor').value = '#3498db';
+            } else {
+                // กรอกข้อมูลสำหรับแก้ไข
+                const party = parties[index];
+                document.getElementById('partyName').value = party.name;
+                document.getElementById('partySeats').value = party.seats;
+                document.getElementById('partyColor').value = party.color;
+                document.getElementById('partyLogo').value = party.logo || '';
+                
+                // กรอกข้อมูลแคนดิเดต
+                document.getElementById('candidate1').value = party.candidates[0] || '';
+                document.getElementById('candidate2').value = party.candidates[1] || '';
+                document.getElementById('candidate3').value = party.candidates[2] || '';
+            }
+            
+            partyModal.style.display = 'flex';
+        }
+        
+        // ปิด Modal
+        function closeModalFunc() {
+            partyModal.style.display = 'none';
+        }
+        
+        // จัดการการส่งฟอร์ม
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const partyData = {
+                name: document.getElementById('partyName').value,
+                seats: parseInt(document.getElementById('partySeats').value),
+                color: document.getElementById('partyColor').value,
+                logo: document.getElementById('partyLogo').value,
+                candidates: [
+                    document.getElementById('candidate1').value,
+                    document.getElementById('candidate2').value,
+                    document.getElementById('candidate3').value
+                ]
+            };
+            
+            if (editIndex === -1) {
+                // เพิ่มพรรคใหม่
+                parties.push(partyData);
+            } else {
+                // แก้ไขพรรคที่มีอยู่
+                parties[editIndex] = partyData;
+                
+                // อัพเดตตำแหน่งในฝั่งรัฐบาลหรือฝ่ายค้าน
+                const governmentIndex = governmentParties.indexOf(editIndex);
+                const oppositionIndex = oppositionParties.indexOf(editIndex);
+                
+                if (governmentIndex !== -1) {
+                    // อัพเดตการ์ดในฝั่งรัฐบาล
+                    governmentParties[governmentIndex] = editIndex;
+                }
+                
+                if (oppositionIndex !== -1) {
+                    // อัพเดตการ์ดในฝ่ายค้าน
+                    oppositionParties[oppositionIndex] = editIndex;
+                }
+            }
+            
+            saveToLocalStorage();
+            renderParties();
+            updateSideCounts();
+            closeModalFunc();
+        }
+        
+        // ลบพรรค
+        function deleteParty(index) {
+            if (confirm(`คุณแน่ใจว่าต้องการลบพรรค "${parties[index].name}" ใช่หรือไม่?`)) {
+                // ลบออกจากฝั่งรัฐบาลและฝ่ายค้าน
+                const governmentIndex = governmentParties.indexOf(index);
+                if (governmentIndex !== -1) {
+                    governmentParties.splice(governmentIndex, 1);
+                }
+                
+                const oppositionIndex = oppositionParties.indexOf(index);
+                if (oppositionIndex !== -1) {
+                    oppositionParties.splice(oppositionIndex, 1);
+                }
+                
+                // ลบพรรค
+                parties.splice(index, 1);
+                
+                // อัพเดต index ใน governmentParties และ oppositionParties
+                governmentParties = governmentParties.map(i => i > index ? i - 1 : i);
+                oppositionParties = oppositionParties.map(i => i > index ? i - 1 : i);
+                
+                saveToLocalStorage();
+                renderParties();
+                updateSideCounts();
+            }
+        }
+        
+        // โหลดข้อมูลพรรคเริ่มต้น
+        function loadDefaultParties() {
+            parties = JSON.parse(JSON.stringify(defaultParties));
+            governmentParties = [];
+            oppositionParties = [];
+            
+            saveToLocalStorage();
+            renderParties();
+            updateSideCounts();
+            
+            // แสดงข้อความสำเร็จ
+            alert('โหลดข้อมูลพรรคการเมืองจากการเลือกตั้ง 66 สำเร็จแล้ว!');
+        }
+        
+        // รีเซ็ตข้อมูลทั้งหมด
+        function resetData() {
+            if (confirm('คุณแน่ใจว่าต้องการรีเซ็ตข้อมูลทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
+                parties = [];
+                governmentParties = [];
+                oppositionParties = [];
+                
+                saveToLocalStorage();
+                renderParties();
+                updateSideCounts();
+                
+                alert('รีเซ็ตข้อมูลทั้งหมดสำเร็จแล้ว!');
+            }
+        }
+        
+        // เปลี่ยนมุมมองการแสดงผล
+        function toggleView(compact) {
+            isCompactView = compact;
+            compactViewBtn.classList.toggle('active', compact);
+            detailedViewBtn.classList.toggle('active', !compact);
+            renderParties();
+        }
+        
+        // บันทึกข้อมูลลง Local Storage
+        function saveToLocalStorage() {
+            localStorage.setItem('parties', JSON.stringify(parties));
+            localStorage.setItem('governmentParties', JSON.stringify(governmentParties));
+            localStorage.setItem('oppositionParties', JSON.stringify(oppositionParties));
+        }
+    </script>
+</body>
+</html>
